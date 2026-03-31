@@ -1,0 +1,41 @@
+Summary of Issues and Workaround for ModelSim Integration in FuseSoC/Edalize
+Issues Encountered
+Tool Discovery Problem:
+
+FuseSoC was unable to find the ModelSim tool with error: ERROR: Setup failed : Could not find tool 'modelsim'
+This occurred despite ModelSim being properly installed and accessible in the PATH
+Architectural Transition in Edalize:
+
+Analysis revealed that Edalize is undergoing a transition in its architecture
+Older tool implementations exist directly in the edalize directory (e.g., edalize/modelsim.py)
+Newer tool implementations are in the tools subdirectory (e.g., edalize/tools/icarus.py)
+FuseSoC was looking for edalize.tools.modelsim, but only edalize.modelsim existed
+Command Execution Issues:
+
+After creating a proper implementation in the tools directory, we encountered command execution problems
+No matter how we structured the command, it was consistently transformed into: vsim -c -do "do" edalize_main.tcl
+This incorrect command format caused ModelSim to fail with: Failed to access library 'edalize_main' at "edalize_main"
+Environment Considerations:
+
+The issues were potentially exacerbated by running in a Python virtual environment
+This may have affected path resolution, environment variables, and tool discovery
+Shell Script Workaround
+Shell scripts were used as a workaround for the following reasons:
+
+Direct Command Control:
+
+Shell scripts allowed us to specify the exact command syntax without interference from Edalize's command transformation mechanisms
+This bypassed the issues with how commands were being parsed and executed
+Environment Isolation:
+
+Shell scripts provided a more controlled environment for executing ModelSim commands
+This reduced the impact of potential environment variable issues in the Python virtual environment
+Simplicity and Reliability:
+
+The shell script approach is straightforward and less prone to subtle issues with command-line argument parsing
+It ensures that the commands are executed exactly as intended
+Compatibility with Existing Structure:
+
+Despite using shell scripts internally, the implementation maintains compatibility with Edalize's API
+This allows users to continue using ModelSim through FuseSoC without changes to their workflow
+While this approach successfully resolved the immediate issues, a more permanent solution would involve addressing the underlying architectural transition in Edalize and ensuring consistent command execution across different tools and environments.
